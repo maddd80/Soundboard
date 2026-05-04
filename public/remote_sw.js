@@ -10,30 +10,30 @@ const urlsToCache = [
 ];
 
 // Install event: opens the cache and adds core files to it
-self.addEventListener('install', function(event) {
+self.addEventListener('install', function (event) {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then(function(cache) {
-        console.log('Opened cache for Soundboard Remote');
+      .then(function (cache) {
+        console.log('Opened cache for Mboard Remote');
         return cache.addAll(urlsToCache);
       })
   );
 });
 
 // Fetch event: serves assets from cache if available, otherwise fetches from network
-self.addEventListener('fetch', function(event) {
+self.addEventListener('fetch', function (event) {
   event.respondWith(
     caches.match(event.request)
-      .then(function(response) {
+      .then(function (response) {
         // Cache hit - return response
         if (response) {
           return response;
         }
         // Not in cache - fetch from network
         return fetch(event.request).then(
-          function(response) {
+          function (response) {
             // Check if we received a valid response
-            if(!response || response.status !== 200 || response.type !== 'basic') {
+            if (!response || response.status !== 200 || response.type !== 'basic') {
               return response;
             }
 
@@ -44,7 +44,7 @@ self.addEventListener('fetch', function(event) {
             var responseToCache = response.clone();
 
             caches.open(CACHE_NAME)
-              .then(function(cache) {
+              .then(function (cache) {
                 // We don't cache every single request here, only if needed.
                 // For a minimal PWA, caching on install is primary.
                 // This section could be expanded to cache new requests dynamically.
@@ -56,18 +56,18 @@ self.addEventListener('fetch', function(event) {
           }
         );
       })
-    );
+  );
 });
 
 // Activate event: cleans up old caches
-self.addEventListener('activate', function(event) {
+self.addEventListener('activate', function (event) {
   var cacheWhitelist = [CACHE_NAME]; // Add new cache names here if they are created
   event.waitUntil(
-    caches.keys().then(function(cacheNames) {
+    caches.keys().then(function (cacheNames) {
       return Promise.all(
-        cacheNames.map(function(cacheName) {
+        cacheNames.map(function (cacheName) {
           if (cacheWhitelist.indexOf(cacheName) === -1) {
-            console.log('Deleting old cache for Soundboard Remote:', cacheName);
+            console.log('Deleting old cache for Mboard Remote:', cacheName);
             return caches.delete(cacheName);
           }
         })

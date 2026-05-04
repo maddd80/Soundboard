@@ -7,8 +7,8 @@
   "homepage": "./",
   "typings": "types.d.ts",
   "author": {
-    "name": "Manuel",
-    "email": "test@test.com"
+    "name": "Madd",
+    "email": "madd@maddstuffs.com"
   },
   "dependencies": {
     "@types/dom-mediacapture-record": "^1.0.22",
@@ -39,7 +39,7 @@
     "extraMetadata": {
       "main": "build/electron.cjs"
     },
-    "productName": "madd Soundboard",
+    "productName": "Madd Soundboard",
     "icon": "build/icon.png",
     "appId": "com.example.electron-cra",
     "linux": {

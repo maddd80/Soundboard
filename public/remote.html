@@ -1,10 +1,12 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>madd Soundboard Remote</title>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+    <title>Mboard Remote</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&family=Inter:wght@400;500&display=swap"
+        rel="stylesheet">
     <style>
         :root {
             --bg-color: #0f1714;
@@ -40,7 +42,7 @@
             backdrop-filter: blur(12px);
             border: 1px solid var(--glass-border);
             border-radius: 20px;
-            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
         }
 
         h1 {
@@ -90,7 +92,7 @@
             transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
             position: relative;
             overflow: hidden;
-            box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
         }
 
         .sound-card:active {
@@ -104,7 +106,7 @@
             font-weight: 500;
             word-break: break-word;
             z-index: 2;
-            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
         }
 
         .sound-card img {
@@ -129,8 +131,13 @@
         }
 
         @keyframes spin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
         }
 
         @media (max-width: 480px) {
@@ -140,9 +147,10 @@
         }
     </style>
 </head>
+
 <body>
     <header>
-        <h1>madd Soundboard Remote</h1>
+        <h1>Mboard Remote</h1>
         <button id="stop-all">STOP ALL</button>
     </header>
 
@@ -171,7 +179,7 @@
             sounds.forEach(sound => {
                 const card = document.createElement('div');
                 card.className = 'sound-card';
-                
+
                 if (sound.imageDataUrl) {
                     const img = document.createElement('img');
                     img.src = sound.imageDataUrl;
@@ -201,7 +209,7 @@
                 // In electron.ts we don't have a specific stop-all endpoint, 
                 // but we can send a special play-sound request or I should add an endpoint.
                 // For now, I'll assume we can use the same IPC channel if I add it.
-                await fetch('/stop-all'); 
+                await fetch('/stop-all');
             } catch (error) {
                 console.error('Error stopping sounds:', error);
             }
@@ -212,4 +220,5 @@
         setInterval(fetchSounds, 30000);
     </script>
 </body>
+
 </html>

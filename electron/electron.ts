@@ -14,8 +14,8 @@ import log from 'electron-log'
 const fspromise = fs.promises
 
 interface Bind {
-    key:string,
-    name:string
+    key: string,
+    name: string
 }
 
 
@@ -23,9 +23,9 @@ export default class Main {
     static mainWindow: BrowserWindow;
     static application: Electron.App;
     static BrowserWindow: typeof BrowserWindow;
-    static HotkeyEvent : IpcMainEvent
-    static tray : Tray
-    static Menu : Menu
+    static HotkeyEvent: IpcMainEvent
+    static tray: Tray
+    static Menu: Menu
     static currentSounds: { name: string, path: string, imagePath?: string }[] = [];
     static soundboardEnabled: boolean = true;
     static bindings: Bind[] = [];
@@ -54,7 +54,7 @@ export default class Main {
         if (Main.toggleHotkey) {
             try {
                 globalShortcut.unregister(Main.toggleHotkey);
-            } catch (e) {}
+            } catch (e) { }
         }
         Main.toggleHotkey = key;
         if (key) {
@@ -85,7 +85,7 @@ export default class Main {
             if (bind.key) {
                 try {
                     globalShortcut.unregister(bind.key);
-                } catch (e) {}
+                } catch (e) { }
             }
         }
     }
@@ -104,8 +104,8 @@ export default class Main {
 
     private static onReady() {
         const isDev = !app.isPackaged;
-        Main.mainWindow = new Main.BrowserWindow({ 
-            width: 1460, 
+        Main.mainWindow = new Main.BrowserWindow({
+            width: 1460,
             height: 1000,
             minWidth: 760,
             minHeight: 50,
@@ -142,8 +142,8 @@ export default class Main {
             autoUpdater.checkForUpdatesAndNotify()
             console.log("Checking for updates!")
         }
-        
-        
+
+
 
         var contextMenu = Menu.buildFromTemplate([
             {
@@ -157,7 +157,7 @@ export default class Main {
                     Main.application.quit();
                 }
             },
-            {type: 'separator'},
+            { type: 'separator' },
             {
                 label: app.getVersion()
             }
@@ -175,7 +175,7 @@ export default class Main {
         if (iconPath) {
             Main.tray = new Tray(iconPath)
             Main.tray.setContextMenu(contextMenu)
-            Main.tray.setToolTip('Soundboard')
+            Main.tray.setToolTip('Mboard')
             Main.tray.addListener('click', (e) => {
                 Main.mainWindow.show()
             })
@@ -213,7 +213,7 @@ export default class Main {
         // Serve static files from the 'build' directory (where electron.js is located)
         // This should make remote.html accessible if it's in 'build/remote.html' or 'build/public/remote.html'
         // depending on the build process.
-        expressApp.use(express.static(__dirname)); 
+        expressApp.use(express.static(__dirname));
         // If remote.html is in build/public/remote.html, use:
         // expressApp.use('/public', express.static(path.join(__dirname, 'public')));
         // or adjust remote.html path to be /public/remote.html
@@ -245,7 +245,7 @@ export default class Main {
 
         expressApp.get('/get-sounds', (req: any, res: any) => {
             const soundsWithDataUrls = Main.currentSounds.map(sound => {
-                const responseSound: { name: string, path?: string, imagePath?: string, imageDataUrl?: string } = { 
+                const responseSound: { name: string, path?: string, imagePath?: string, imageDataUrl?: string } = {
                     name: sound.name,
                     // Optionally include path and imagePath if needed by client, for now, focusing on name and imageDataUrl
                     // path: sound.path, 
@@ -431,7 +431,7 @@ export default class Main {
                         const potentialImagePath = path.join(dir, potentialImageFileName);
                         if (fs.existsSync(potentialImagePath)) {
                             imagePath = potentialImagePath;
-                            break; 
+                            break;
                         }
                     }
 
@@ -449,7 +449,7 @@ export default class Main {
             console.error(`Error reading directory ${dir}:`, error);
             // In case of error reading directory, return empty list or rethrow
             // For now, returning empty list to avoid breaking promise chains expecting an array
-            return []; 
+            return [];
         }
         return soundObjectsList;
     }
@@ -471,7 +471,7 @@ export default class Main {
                 // If renderer needs imagePaths, this 'load' object should be updated.
                 // For now, keeping it compatible with potential existing renderer expectations.
                 let load = {
-                    dir: dir, 
+                    dir: dir,
                     paths: paths,
                     fileNames: fileNames,
                     originalNames: originalNames
@@ -479,7 +479,7 @@ export default class Main {
                 event.sender.send('APP_listedFiles', load);
             }).catch(error => {
                 console.error("Error processing listed audio files:", error);
-                Main.currentSounds = []; 
+                Main.currentSounds = [];
                 event.sender.send('APP_listedFiles', { dir: dir, paths: [], fileNames: [] });
             });
         })
@@ -488,21 +488,21 @@ export default class Main {
     private static listenerSetAlias() {
         ipcMain.handle('APP_setAlias', async (event, dir: string, fileName: string, alias: string) => {
             if (!dir || !fs.existsSync(dir)) return { error: 'Invalid directory' };
-            
+
             const aliasPath = path.join(dir, 'aliases.json');
             let aliases: Record<string, string> = {};
             if (fs.existsSync(aliasPath)) {
                 try {
                     aliases = JSON.parse(fs.readFileSync(aliasPath, 'utf8'));
-                } catch (e) {}
+                } catch (e) { }
             }
-            
+
             if (alias) {
                 aliases[fileName] = alias;
             } else {
                 delete aliases[fileName];
             }
-            
+
             try {
                 fs.writeFileSync(aliasPath, JSON.stringify(aliases, null, 2));
                 return { success: true };
@@ -519,39 +519,39 @@ export default class Main {
         // Response Object contains the Selection path and all the audio files in the dir
         // -------------------------------------
 
-        ipcMain.handle('APP_showDialog', (event, ...args) => {  
-            let dir : string = '';
+        ipcMain.handle('APP_showDialog', (event, ...args) => {
+            let dir: string = '';
 
-            dialog.showOpenDialog({properties: ['openDirectory']})
-            .then((result) => {
-                dir = result.filePaths[0];
-                if (dir) {
-                    Main.currentDir = dir;
-                    this.listAudioFiles(dir).then(soundObjectsList => {
-                        Main.currentSounds = soundObjectsList.map(soundObject => ({
-                            name: soundObject.audioName,
-                            path: soundObject.audioPath,
-                            imagePath: soundObject.imagePath
-                        }));
-                        
-                        const paths = soundObjectsList.map(s => s.audioPath);
-                        const fileNames = soundObjectsList.map(s => s.audioName);
-                        // See note in listenerListFiles about adapting this payload if renderer needs more info
-                        let load = {
-                            dir: dir,
-                            paths: paths,
-                            fileNames: fileNames
-                        };
-                        event.sender.send('APP_listedFiles', load);
-                    }).catch(error => {
-                        console.error("Error processing listed audio files from dialog:", error);
-                        Main.currentSounds = []; 
-                        event.sender.send('APP_listedFiles', { dir: dir, paths: [], fileNames: [] });
-                    });
-                }
-            }).catch((err) => {
-                console.log(err);
-            });
+            dialog.showOpenDialog({ properties: ['openDirectory'] })
+                .then((result) => {
+                    dir = result.filePaths[0];
+                    if (dir) {
+                        Main.currentDir = dir;
+                        this.listAudioFiles(dir).then(soundObjectsList => {
+                            Main.currentSounds = soundObjectsList.map(soundObject => ({
+                                name: soundObject.audioName,
+                                path: soundObject.audioPath,
+                                imagePath: soundObject.imagePath
+                            }));
+
+                            const paths = soundObjectsList.map(s => s.audioPath);
+                            const fileNames = soundObjectsList.map(s => s.audioName);
+                            // See note in listenerListFiles about adapting this payload if renderer needs more info
+                            let load = {
+                                dir: dir,
+                                paths: paths,
+                                fileNames: fileNames
+                            };
+                            event.sender.send('APP_listedFiles', load);
+                        }).catch(error => {
+                            console.error("Error processing listed audio files from dialog:", error);
+                            Main.currentSounds = [];
+                            event.sender.send('APP_listedFiles', { dir: dir, paths: [], fileNames: [] });
+                        });
+                    }
+                }).catch((err) => {
+                    console.log(err);
+                });
         });
     }
 
@@ -569,12 +569,12 @@ export default class Main {
         })
     }
 
-    
 
-    
+
+
 
     private static listenerHotkey() {
-        ipcMain.on('APP_setkey', (event, key : string, title : string, ...args) => {
+        ipcMain.on('APP_setkey', (event, key: string, title: string, ...args) => {
             let exists = false
 
             for (let bind of Main.bindings) {
@@ -662,7 +662,7 @@ export default class Main {
             if (filePath) fspromise.writeFile(filePath, data)
                 .then(() => event.reply('APP_saveSuccess', true))
                 .catch((e) => console.log(e))
-        } )
+        })
     }
 
     private static listenerDeleteSound() {
@@ -738,7 +738,7 @@ export default class Main {
         });
     }
 
-        
+
 
     static main(app: Electron.App, browserWindow: typeof BrowserWindow) {
         // we pass the Electron.App object and the  
@@ -746,14 +746,14 @@ export default class Main {
         // so this class has no dependencies. This 
         // makes the code easier to write tests for 
         Main.BrowserWindow = browserWindow;
-        
+
         Main.application = app;
         Main.application.on('window-all-closed', Main.onWindowAllClosed);
         Main.application.on('ready', Main.onReady);
-        
-        
-        
-        
+
+
+
+
 
         this.listenerFileSelection()
         this.listenerHotkey()
