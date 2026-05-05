@@ -1,11 +1,15 @@
 const { contextBridge, ipcRenderer } = require('electron');
 
 function callIpcRenderer(method: string, channel: string, ...args: any[]) {
-    const whitelist = ['PLAY_SOUND_FROM_WEB'];
+    const whitelist = ['PLAY_SOUND_FROM_WEB', 'STOP_ALL_SOUNDS', 'STOP_ALL_SOUNDS_FROM_WEB', 'APP_soundboardState', 'APP_keypressed'];
     if (typeof channel !== 'string' || (!channel.startsWith('APP_') && !whitelist.includes(channel))) {
         console.log('Error: IPC channel name not allowed: ' + channel);
         return;
     }
+    
+    // Allow unlimited listeners for channels like APP_keypressed since each pad needs one
+    ipcRenderer.setMaxListeners(0);
+
     if (['invoke', 'send'].includes(method)) {
         return (ipcRenderer as any)[method](channel, ...args);
     }

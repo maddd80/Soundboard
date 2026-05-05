@@ -1,4 +1,4 @@
-import React, {useEffect, useRef, useState} from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 
 const getIpc = () => (window as any).myIpcRenderer;
 
@@ -18,7 +18,7 @@ interface ExtendedAudioElement extends HTMLAudioElement {
     setSinkId(sinkId: string): Promise<void>;
 }
 
-const Pad : React.FunctionComponent<PadProps> = (props : PadProps) => {
+const Pad: React.FunctionComponent<PadProps> = (props: PadProps) => {
     // Hidden sources
     const primarySourceRef = useRef<ExtendedAudioElement>(null)
     const secondarySourceRef = useRef<ExtendedAudioElement>(null)
@@ -44,13 +44,30 @@ const Pad : React.FunctionComponent<PadProps> = (props : PadProps) => {
     const [fadeIn, setFadeIn] = useState<boolean>(false)
     const [fadeOut, setFadeOut] = useState<boolean>(false)
     const [isGraphInitialized, setIsGraphInitialized] = useState<boolean>(false)
-    
+
     const [isEditing, setIsEditing] = useState<boolean>(false)
+    const [showEmojiPicker, setShowEmojiPicker] = useState<boolean>(false)
+    const [emojiSearch, setEmojiSearch] = useState<string>('')
+    const [fetchedEmojis, setFetchedEmojis] = useState<any[]>([])
+    const [isLoadingEmojis, setIsLoadingEmojis] = useState<boolean>(false)
     const [displayName, setDisplayName] = useState<string>(props.name || '')
     const [editValue, setEditValue] = useState<string>(props.name || '')
+    const [pickerPosition, setPickerPosition] = useState<'top' | 'bottom'>('top');
+
+    // NOTE: You can get a free API key at https://emoji-api.com/
+    // To keep this private, add your key to the .env file as REACT_APP_EMOJI_API_KEY
+    const EMOJI_API_KEY = process.env.REACT_APP_EMOJI_API_KEY || ''; 
+
+    const commonEmojis = ['🔊', '🎵', '🎶', '🎸', '🎹', '🎺', '🎻', '🎤', '🎧', '📻', '📢', '🔔', '💥', '🔥', '✨', '⭐', '🌟', '🎉', '🎊', '🎈', '🎂', '🎁', '🏆', '🎮', '🕹️', '👾', '🚀', '🛸', '🌈', '🌊', '⚡', '❄️', '☀️', '🌙', '💀', '👻', '👽', '🤖', '💩', '🤡', '🍔', '🍕', '🍺', '🥤', '💡', '💻', '📱', '💰', '💎', '🔫', '💣', '🛡️', '⚔️', '🗝️'];
+
     const removeListenerRef = useRef<Function | null>(null)
     const fadeOutTimeoutRef = useRef<NodeJS.Timeout | null>(null)
     const fadeInTimeoutRef = useRef<NodeJS.Timeout | null>(null)
+    const editContainerRef = useRef<HTMLDivElement>(null)
+    const latestEditValue = useRef<string>(props.name || '');
+    useEffect(() => {
+        latestEditValue.current = editValue;
+    }, [editValue]);
 
     // Refs to avoid stale closures in the registered play function
     const fadeInRef = useRef(fadeIn)
@@ -67,12 +84,12 @@ const Pad : React.FunctionComponent<PadProps> = (props : PadProps) => {
         virtualVolumeRef.current = props.virtualVolume
     }, [fadeIn, fadeOut, localVolume, props.volume, props.virtualVolume])
 
-    
-    const setPrimaryOutput = (output : string) => {
+
+    const setPrimaryOutput = (output: string) => {
         primarySinkRef.current?.setSinkId(output)
     }
 
-    const setSecondaryOutput = (output : string) => {
+    const setSecondaryOutput = (output: string) => {
         secondarySinkRef.current?.setSinkId(output)
     }
 
@@ -81,6 +98,52 @@ const Pad : React.FunctionComponent<PadProps> = (props : PadProps) => {
     const getTargetGain = (linearVolume: number) => {
         return linearVolume > 0 ? Math.exp((Math.log(linearVolume) / Math.log(10)) * 4) : 0;
     }
+
+    const getLeadingEmoji = (text: string) => {
+        // Robust regex to match emojis including sequences, modifiers, and flags at the start of the string
+        const match = text.match(/^(?:\p{Regional_Indicator}{2}|\p{Extended_Pictographic}(?:\p{Emoji_Modifier}|\uFE0F|\u200D\p{Extended_Pictographic})*)/u);
+        return match ? match[0] : null;
+    }
+
+    const searchEmojis = async (query: string) => {
+        if (!EMOJI_API_KEY) return;
+        setIsLoadingEmojis(true);
+        try {
+            const url = query
+                ? `https://emoji-api.com/emojis?search=${encodeURIComponent(query)}&access_key=${EMOJI_API_KEY}`
+                : `https://emoji-api.com/emojis?access_key=${EMOJI_API_KEY}`;
+            const response = await fetch(url);
+            const data = await response.json();
+            if (Array.isArray(data)) {
+                setFetchedEmojis(data.slice(0, 50)); // Limit to 50 for performance
+            }
+        } catch (e) {
+            console.error("Error fetching emojis:", e);
+        } finally {
+            setIsLoadingEmojis(false);
+        }
+    }
+
+    useEffect(() => {
+        if (showEmojiPicker && EMOJI_API_KEY) {
+            const timer = setTimeout(() => {
+                searchEmojis(emojiSearch);
+            }, 300);
+            return () => clearTimeout(timer);
+        }
+
+        if (showEmojiPicker && editContainerRef.current) {
+            const rect = editContainerRef.current.getBoundingClientRect();
+            const pickerHeight = 280; // Estimated height of picker
+            // If there's more space below than above, or if there's not enough space above
+            if (rect.top < pickerHeight) {
+                setPickerPosition('bottom');
+            } else {
+                setPickerPosition('top');
+            }
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [emojiSearch, showEmojiPicker]);
 
     const play = () => {
         // Start AudioContext on user interaction
@@ -185,13 +248,13 @@ const Pad : React.FunctionComponent<PadProps> = (props : PadProps) => {
                     if (primarySinkRef.current.srcObject !== pDestRef.current.stream) {
                         primarySinkRef.current.srcObject = pDestRef.current.stream;
                     }
-                    primarySinkRef.current.play().catch(() => {});
+                    primarySinkRef.current.play().catch(() => { });
                 }
                 if (secondarySinkRef.current && sDestRef.current) {
                     if (secondarySinkRef.current.srcObject !== sDestRef.current.stream) {
                         secondarySinkRef.current.srcObject = sDestRef.current.stream;
                     }
-                    secondarySinkRef.current.play().catch(() => {});
+                    secondarySinkRef.current.play().catch(() => { });
                 }
             }
         }
@@ -210,19 +273,19 @@ const Pad : React.FunctionComponent<PadProps> = (props : PadProps) => {
         const now = props.audioContext.currentTime;
         primaryGainRef.current?.gain.cancelScheduledValues(now);
         secondaryGainRef.current?.gain.cancelScheduledValues(now);
-        
+
         if (fadeOutTimeoutRef.current) clearTimeout(fadeOutTimeoutRef.current);
         if (fadeInTimeoutRef.current) clearTimeout(fadeInTimeoutRef.current);
-        
+
         setIsPlaying(false);
     }
 
-    const handleContext = (event : React.MouseEvent<HTMLButtonElement>) => {
+    const handleContext = (event: React.MouseEvent<HTMLDivElement>) => {
         setButtonFocus(true)
         setShortcutText('Recording...')
     }
 
-    const handleKeyDown = (event : React.KeyboardEvent<HTMLButtonElement>) => {
+    const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
         event.preventDefault()
         const myIpcRenderer = getIpc();
         if (!myIpcRenderer) return;
@@ -261,7 +324,7 @@ const Pad : React.FunctionComponent<PadProps> = (props : PadProps) => {
             setButtonFocus(false)
         }
     }
-    
+
     const loadHotkey = () => {
         const myIpcRenderer = getIpc();
         if (!myIpcRenderer) return;
@@ -293,10 +356,10 @@ const Pad : React.FunctionComponent<PadProps> = (props : PadProps) => {
 
             // Clean up existing gain nodes if any
             if (primaryGainRef.current) {
-                try { primaryGainRef.current.disconnect(); } catch(e) {}
+                try { primaryGainRef.current.disconnect(); } catch (e) { }
             }
             if (secondaryGainRef.current) {
-                try { secondaryGainRef.current.disconnect(); } catch(e) {}
+                try { secondaryGainRef.current.disconnect(); } catch (e) { }
             }
 
             const pGain = ctx.createGain();
@@ -311,11 +374,11 @@ const Pad : React.FunctionComponent<PadProps> = (props : PadProps) => {
             pDestRef.current = pDest;
             sDestRef.current = sDest;
 
-            try { pSource.disconnect(); } catch(e) {}
+            try { pSource.disconnect(); } catch (e) { }
             pSource.connect(pGain);
             pGain.connect(pDest);
 
-            try { sSource.disconnect(); } catch(e) {}
+            try { sSource.disconnect(); } catch (e) { }
             sSource.connect(sGain);
             sGain.connect(sDest);
 
@@ -346,23 +409,23 @@ const Pad : React.FunctionComponent<PadProps> = (props : PadProps) => {
             if (savedFO) setFadeOut(savedFO === 'true')
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [props.name]) 
-    
-    useEffect(() =>{
+    }, [props.name])
+
+    useEffect(() => {
         setPrimaryOutput(props.outputs[0])
         setSecondaryOutput(props.outputs[1])
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [props.outputs, props.name])
-    
-    
+
+
     useEffect(() => {
         const myIpcRenderer = getIpc();
         if (!myIpcRenderer) return;
 
         if (removeListenerRef.current) removeListenerRef.current() // Remove old listener
 
-        removeListenerRef.current = myIpcRenderer.on('APP_keypressed', (args : string) => {
-            if(shortcut === args) {
+        removeListenerRef.current = myIpcRenderer.on('APP_keypressed', (args: string) => {
+            if (shortcut === args) {
                 play()
             }
         })
@@ -370,7 +433,7 @@ const Pad : React.FunctionComponent<PadProps> = (props : PadProps) => {
         props.name && shortcut && localStorage.setItem(props.name, shortcut)
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [shortcut])
-    
+
     useEffect(() => {
         // Apply volume logic
         // For standard volume property, we still apply the scaling
@@ -396,7 +459,7 @@ const Pad : React.FunctionComponent<PadProps> = (props : PadProps) => {
         if (secondaryGainRef.current) {
             secondaryGainRef.current.gain.setTargetAtTime(sGainValue, props.audioContext.currentTime, 0.03);
         }
-        
+
     }, [props.volume, props.virtualVolume, localVolume, props.audioContext, isGraphInitialized])
 
     useEffect(() => {
@@ -405,6 +468,31 @@ const Pad : React.FunctionComponent<PadProps> = (props : PadProps) => {
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [props.name, props.source, props.registerPlayFunctions]);
+
+    useEffect(() => {
+        const handleClickOutside = (event: MouseEvent) => {
+            if (isEditing && editContainerRef.current) {
+                // Check if we clicked inside the form or the picker
+                const form = editContainerRef.current.querySelector('.rename-form');
+                const picker = editContainerRef.current.querySelector('.emoji-picker-popup');
+                
+                if ((form && form.contains(event.target as Node)) || 
+                    (picker && picker.contains(event.target as Node))) {
+                    return; // Still clicking inside the UI
+                }
+                
+                // Clicked outside, so save and close
+                handleRename();
+            }
+        };
+
+        if (isEditing) {
+            document.addEventListener('mousedown', handleClickOutside);
+        }
+        return () => {
+            document.removeEventListener('mousedown', handleClickOutside);
+        };
+    }, [isEditing]);
 
     useEffect(() => {
         return () => {
@@ -434,29 +522,32 @@ const Pad : React.FunctionComponent<PadProps> = (props : PadProps) => {
     }
 
     const handleButtonHover = (state: string) => {
-        if (state === 'in') {
-            if (!buttonFocus) setShortcutText('Rightclick to enter hotkey / Esc to clear')
-        }
-        
         if (state === 'out') {
-            setShortcutText(shortcut)
             if (!buttonFocus) setButtonFocus(false)
         }
     }
 
-    const handleRename = async (e: React.FormEvent) => {
-        e.preventDefault();
-        e.stopPropagation();
+    const handleRename = async (e?: React.FormEvent | Event) => {
+        if (e) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
         const myIpcRenderer = getIpc();
         if (!myIpcRenderer || !props.originalName) return;
 
         const targetDir = localStorage.getItem('dir');
         if (!targetDir) return;
 
-        const result = await myIpcRenderer.invoke('APP_setAlias', targetDir, props.originalName, editValue);
+        let finalValue = latestEditValue.current;
+        if (!getLeadingEmoji(finalValue)) {
+            finalValue = '🔊 ' + finalValue; // Add default emoji and a space
+        }
+
+        const result = await myIpcRenderer.invoke('APP_setAlias', targetDir, props.originalName, finalValue);
         if (result.success) {
-            setDisplayName(editValue || props.originalName);
+            setDisplayName(finalValue || props.originalName);
             setIsEditing(false);
+            setShowEmojiPicker(false);
         }
     }
 
@@ -470,93 +561,168 @@ const Pad : React.FunctionComponent<PadProps> = (props : PadProps) => {
 
 
     return (
-    <div className="pad-container">
-        {/* Source elements */}
-        <audio ref={primarySourceRef}
-               src={ props.source }
-               preload="auto"
-               crossOrigin="anonymous"
-               onPlay={() => setIsPlaying(true)}
-               onPause={() => setIsPlaying(false)}
-               onEnded={() => setIsPlaying(false)} />
-        <audio ref={secondarySourceRef}
-               src={ props.source }
-               preload="auto"
-               crossOrigin="anonymous"
-               onPlay={() => setIsPlaying(true)}
-               onPause={() => setIsPlaying(false)}
-               onEnded={() => setIsPlaying(false)} />
+        <div className="pad-container" ref={isEditing ? editContainerRef : null}>
+            {/* Source elements */}
+            <audio ref={primarySourceRef}
+                src={props.source}
+                preload="auto"
+                crossOrigin="anonymous"
+                onPlay={() => setIsPlaying(true)}
+                onPause={() => setIsPlaying(false)}
+                onEnded={() => setIsPlaying(false)} />
+            <audio ref={secondarySourceRef}
+                src={props.source}
+                preload="auto"
+                crossOrigin="anonymous"
+                onPlay={() => setIsPlaying(true)}
+                onPause={() => setIsPlaying(false)}
+                onEnded={() => setIsPlaying(false)} />
 
-        {/* Sink elements */}
-        <audio ref={primarySinkRef} preload="auto" />
-        <audio ref={secondarySinkRef} preload="auto" />
+            {/* Sink elements */}
+            <audio ref={primarySinkRef} preload="auto" />
+            <audio ref={secondarySinkRef} preload="auto" />
 
-        <button onClick={play} 
+
+
+            <div role="button" tabIndex={0} onClick={(e) => {
+                // Ensure we don't trigger play when interacting with input elements
+                if ((e.target as HTMLElement).tagName !== 'INPUT' && (e.target as HTMLElement).tagName !== 'BUTTON') {
+                    play();
+                }
+            }}
                 className={`pad ${isPlaying ? 'playing' : ''}`}
                 onContextMenu={handleContext}
                 onMouseOut={() => handleButtonHover('out')}
                 onMouseEnter={() => handleButtonHover('in')}
                 onKeyDown={handleKeyDown}>
-            <span className="shortcut-display">{shortcutText}</span>
-            <div className="pad-name-container" onClick={(e) => e.stopPropagation()}>
-                {isEditing ? (
-                    <form onSubmit={handleRename}>
-                        <input
-                            autoFocus
-                            className="pad-rename-input"
-                            value={editValue}
-                            onChange={(e) => setEditValue(e.target.value)}
-                            onBlur={handleRename}
-                            onKeyDown={(e) => {
-                                if (e.key === 'Escape') {
-                                    setEditValue(displayName);
-                                    setIsEditing(false);
-                                }
-                                e.stopPropagation();
-                            }}
-                        />
-                    </form>
-                ) : (
-                    <div className="pad-label-wrapper" onClick={() => setIsEditing(true)}>
-                        <p>{displayName.replace(/\.[^/.]+$/, "")}</p>
-                        <svg className="edit-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
-                    </div>
-                )}
-            </div>
+                <button className="delete-btn" onClick={handleDelete} title="Delete Sound">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <polyline points="3 6 5 6 21 6"></polyline>
+                        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                    </svg>
+                </button>
 
-            <button className="delete-btn" onClick={handleDelete} title="Delete Sound">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <polyline points="3 6 5 6 21 6"></polyline>
-                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
-                    <line x1="10" y1="11" x2="10" y2="17"></line>
-                    <line x1="14" y1="11" x2="14" y2="17"></line>
-                </svg>
-            </button>
-        </button>
-        <div className="pad-volume-row">
-            <button
-                className={`fade-toggle ${fadeIn ? 'active' : ''}`}
-                onClick={toggleFadeIn}
-                title="Fade In">
-                FI
-            </button>
-            <input
-                type="range"
-                min="0"
-                max="200"
-                value={localVolume * 100}
-                onInput={handleVolumeChange}
-                className="pad-volume"
-                title={`Individual Volume: ${Math.round(localVolume * 100)}%`}
-            />
-            <button
-                className={`fade-toggle ${fadeOut ? 'active' : ''}`}
-                onClick={toggleFadeOut}
-                title="Fade Out">
-                FO
-            </button>
+                <div className="pad-content-wrapper">
+                    {!isEditing && (
+                        <div className="pad-emoji-bg">{getLeadingEmoji(displayName) || '🔊'}</div>
+                    )}
+                    <span className="shortcut-display">{shortcutText}</span>
+                    <div className="pad-name-container">
+                        {!isEditing ? (
+                            <div className="pad-label-wrapper" onClick={(e) => {
+                                e.stopPropagation();
+                                setIsEditing(true);
+                            }}>
+                                <div className="pad-emoji-icon">{getLeadingEmoji(displayName) || '🔊'}</div>
+                                <p>{displayName.replace(/^(?:\p{Regional_Indicator}{2}|\p{Extended_Pictographic}(?:\p{Emoji_Modifier}|\uFE0F|\u200D\p{Extended_Pictographic})*)/u, '').replace(/\.[^/.]+$/, "")}</p>
+                            </div>
+                        ) : (
+                            <div className="pad-label-wrapper editing" onClick={(e) => e.stopPropagation()}>
+                                <form onSubmit={handleRename} className="rename-form">
+                                    <input
+                                        autoFocus
+                                        className="pad-rename-input"
+                                        value={editValue.replace(/^(?:\p{Regional_Indicator}{2}|\p{Extended_Pictographic}(?:\p{Emoji_Modifier}|\uFE0F|\u200D\p{Extended_Pictographic})*)/u, '')}
+                                        onChange={(e) => {
+                                            const emoji = getLeadingEmoji(editValue) || '';
+                                            setEditValue(emoji + e.target.value);
+                                        }}
+                                        onKeyDown={(e) => {
+                                            if (e.key === 'Escape') {
+                                                setEditValue(displayName);
+                                                setIsEditing(false);
+                                                setShowEmojiPicker(false);
+                                            }
+                                            e.stopPropagation();
+                                        }}
+                                    />
+                                    <button
+                                        type="button"
+                                        className="emoji-btn"
+                                        onClick={(e) => {
+                                            e.preventDefault();
+                                            setShowEmojiPicker(!showEmojiPicker);
+                                        }}
+                                    >
+                                        {getLeadingEmoji(editValue) || '🔊'}
+                                    </button>
+                                </form>
+                            </div>
+                        )}
+                    </div>
+                </div>
+
+            </div>
+            <div className="pad-volume-row">
+                <button
+                    className={`fade-toggle ${fadeIn ? 'active' : ''}`}
+                    onClick={toggleFadeIn}
+                    title="Fade In">
+                    FI
+                </button>
+                <input
+                    type="range"
+                    min="0"
+                    max="200"
+                    value={localVolume * 100}
+                    onInput={handleVolumeChange}
+                    className="pad-volume"
+                    title={`Individual Volume: ${Math.round(localVolume * 100)}%`}
+                />
+                <button
+                    className={`fade-toggle ${fadeOut ? 'active' : ''}`}
+                    onClick={toggleFadeOut}
+                    title="Fade Out">
+                    FO
+                </button>
+            </div>
+            {isEditing && showEmojiPicker && (
+                <div className={`emoji-picker-popup glass ${pickerPosition}`} onMouseDown={(e) => {
+                    if ((e.target as HTMLElement).tagName !== 'INPUT') {
+                        e.preventDefault();
+                    }
+                }}>
+                    <div className="emoji-picker-header">
+                        <input
+                            type="text"
+                            className="emoji-search-input"
+                            placeholder="Search emojis..."
+                            value={emojiSearch}
+                            onChange={(e) => setEmojiSearch(e.target.value)}
+                            onClick={(e) => e.stopPropagation()}
+                            autoFocus
+                        />
+                    </div>
+                    <div className="emoji-grid">
+                        {isLoadingEmojis ? (
+                            <div className="emoji-loading">...</div>
+                        ) : (
+                            (EMOJI_API_KEY && fetchedEmojis.length > 0 ? fetchedEmojis.map(e => e.character) : commonEmojis)
+                                .filter(e => !emojiSearch || !EMOJI_API_KEY)
+                                .map(emoji => (
+                                    <span
+                                        key={emoji}
+                                        className="emoji-item"
+                                        onClick={(e) => {
+                                            e.preventDefault();
+                                            e.stopPropagation();
+                                            const nameWithoutEmoji = editValue.replace(/^(?:\p{Regional_Indicator}{2}|\p{Extended_Pictographic}(?:\p{Emoji_Modifier}|\uFE0F|\u200D\p{Extended_Pictographic})*)/u, '');
+                                            setEditValue(emoji + nameWithoutEmoji);
+                                        }}
+                                    >
+                                        {emoji}
+                                    </span>
+                                ))
+                        )}
+                        {!EMOJI_API_KEY && !emojiSearch && (
+                            <a href="https://emoji-api.com/" target="_blank" rel="noreferrer" className="get-key-link">
+                                Get API Key for Search
+                            </a>
+                        )}
+                    </div>
+                </div>
+            )}
         </div>
-    </div>
     )
 }
 

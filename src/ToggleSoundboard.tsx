@@ -4,7 +4,6 @@ const getIpc = () => (window as any).myIpcRenderer;
 
 const ToggleSoundboard: React.FunctionComponent = () => {
     const [enabled, setEnabled] = useState(true)
-    const [shortcut, setShortcut] = useState('')
     const [shortcutText, setShortcutText] = useState('')
     const [buttonFocus, setButtonFocus] = useState(false)
 
@@ -74,7 +73,6 @@ const ToggleSoundboard: React.FunctionComponent = () => {
 
         let key = localStorage.getItem('toggle_hotkey')
         if (key) {
-            setShortcut(key)
             setShortcutText(key)
             myIpcRenderer.send('APP_setToggleKey', key)
         }
@@ -101,7 +99,6 @@ const ToggleSoundboard: React.FunctionComponent = () => {
         if (!myIpcRenderer) return;
 
         if (buttonFocus && event.key === 'Escape') {
-            setShortcut('')
             setShortcutText('')
             localStorage.removeItem('toggle_hotkey')
             myIpcRenderer.send('APP_setToggleKey', '')
@@ -129,7 +126,6 @@ const ToggleSoundboard: React.FunctionComponent = () => {
             let shortcutString = parts.join('+');
             myIpcRenderer.send('APP_setToggleKey', shortcutString);
             setShortcutText(shortcutString);
-            setShortcut(shortcutString);
             localStorage.setItem('toggle_hotkey', shortcutString);
             setButtonFocus(false);
         }
@@ -137,10 +133,10 @@ const ToggleSoundboard: React.FunctionComponent = () => {
 
     const handleButtonHover = (state: string) => {
         if (state === 'in') {
-            if (!buttonFocus) setShortcutText('Rightclick to enter hotkey / Esc to clear')
+            // if (!buttonFocus) setShortcutText('Rightclick to enter hotkey / Esc to clear')
         }
         if (state === 'out') {
-            setShortcutText(shortcut)
+            // setShortcutText(shortcut)
             if (!buttonFocus) setButtonFocus(false)
         }
     }

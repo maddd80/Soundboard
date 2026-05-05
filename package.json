@@ -1,6 +1,6 @@
 {
-  "name": "madd-soundboard",
-  "version": "0.3.0",
+  "name": "mboard-app",
+  "version": "0.6.0",
   "private": true,
   "type": "module",
   "main": "build/electron.cjs",
@@ -39,7 +39,7 @@
     "extraMetadata": {
       "main": "build/electron.cjs"
     },
-    "productName": "Madd Soundboard",
+    "productName": "Mboard",
     "icon": "build/icon.png",
     "appId": "com.example.electron-cra",
     "linux": {

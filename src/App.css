@@ -1,6 +1,6 @@
 html {
-  scroll-behavior: smooth;
-  cursor: default;
+    scroll-behavior: smooth;
+    cursor: default;
 }
 
 :root::-webkit-scrollbar {
@@ -11,7 +11,7 @@ body {
     font-family: 'Outfit', 'Inter', sans-serif;
     font-size: 14px;
     background-color: #0f1714;
-    background-image: 
+    background-image:
         radial-gradient(at 0% 0%, rgba(16, 185, 129, 0.15) 0px, transparent 50%),
         radial-gradient(at 100% 0%, rgba(52, 211, 153, 0.1) 0px, transparent 50%);
     background-attachment: fixed;
@@ -62,12 +62,46 @@ header {
     word-break: break-word;
     background-color: #16221c;
     border: 1px solid rgba(16, 185, 129, 0.2);
-    border-radius: 10px 10px 0 0;
+    border-radius: 12px 12px 0 0;
     color: white;
-    padding: 10px;
     width: 140px;
     height: 70px;
     box-sizing: border-box;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+}
+
+.pad-content-wrapper {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    position: relative;
+    z-index: 2;
+}
+
+.pad-emoji-bg {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 3.5em;
+    opacity: 0.08;
+    pointer-events: none;
+    z-index: 1;
+    filter: grayscale(0.2);
+    transition: all 0.3s ease;
+}
+
+.pad:hover .pad-emoji-bg {
+    opacity: 0.2;
+    transform: translate(-50%, -50%) scale(1.1);
 }
 
 .pad-container {
@@ -102,6 +136,8 @@ header {
     transition: all 0.2s;
     min-width: 0;
     padding: 0;
+    user-select: none;
+    -webkit-user-select: none;
 }
 
 .fade-toggle:hover {
@@ -133,6 +169,7 @@ header {
     background: #10b981;
     cursor: pointer;
     border-radius: 0;
+    border-left: 2px solid #065f46;
 }
 
 .shortcut-display {
@@ -205,6 +242,8 @@ button:active {
     border: 1px solid rgba(16, 185, 129, 0.3);
     transition: all 0.2s ease;
     backdrop-filter: blur(4px);
+    user-select: none;
+    -webkit-user-select: none;
 }
 
 .web-ui-link:hover {
@@ -221,13 +260,35 @@ button:active {
     width: 75%;
     max-width: 1400px;
     padding-top: 2em;
-    padding-bottom: 120px; /* Space for the bottom bar */
+    padding-bottom: 120px;
+    /* Space for the bottom bar */
 }
 
 #pads-container {
     margin: 30px 0;
     display: flex;
     flex-direction: column;
+    position: relative;
+}
+
+.pads-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    width: 100%;
+}
+
+.keybind-instruction {
+    font-size: 0.85em;
+    color: rgba(16, 185, 129, 0.6);
+    background: rgba(16, 185, 129, 0.05);
+    padding: 6px 12px;
+    border-radius: 8px;
+    border: 1px solid rgba(16, 185, 129, 0.1);
+    font-weight: 500;
+    pointer-events: none;
+    user-select: none;
 }
 
 .search-bar-wrapper {
@@ -242,6 +303,8 @@ button:active {
     border-radius: 12px;
     padding: 0 15px;
     transition: all 0.3s ease;
+    user-select: none;
+    -webkit-user-select: none;
     box-shadow: 0 4px 16px 0 rgba(0, 0, 0, 0.2);
 }
 
@@ -249,6 +312,7 @@ button:active {
     border-color: #10b981;
     box-shadow: 0 0 15px rgba(16, 185, 129, 0.3);
     background: rgba(15, 23, 20, 0.5);
+
 }
 
 .search-icon {
@@ -343,6 +407,8 @@ button:active {
     display: flex;
     gap: 10px;
     align-items: center;
+    user-select: none;
+    -webkit-user-select: none;
 }
 
 .flex-col {
@@ -420,7 +486,8 @@ select {
     appearance: none;
 }
 
-select:hover, select:focus {
+select:hover,
+select:focus {
     background-color: rgba(22, 34, 28, 0.9);
     border-color: #10b981;
     box-shadow: 0 0 8px rgba(16, 185, 129, 0.3);
@@ -446,21 +513,31 @@ option {
 
 .slider {
     width: 100%;
-    -webkit-appearance: none;  /* Override default CSS styles */
-    height: 20px; /* Specified height */
-    background: linear-gradient(to right,#d08770 0%, #d08770 100%, #3b4252 100%, #3b4252 100%);
+    -webkit-appearance: none;
+    /* Override default CSS styles */
+    height: 20px;
+    /* Specified height */
+    background: linear-gradient(to right, #065f46 0%, #065f46 100%, #16221c 100%, #16221c 100%);
     border-radius: 5px;
 }
 
 .slider::-webkit-slider-thumb {
-    -webkit-appearance: none; /* Override default look */
+    -webkit-appearance: none;
+    /* Override default look */
     appearance: none;
-    width: 25px; /* Set a specific slider handle width */
+    width: 25px;
+    /* Set a specific slider handle width */
     height: 25px;
     border-radius: 5px;
-    background: #e29178; /* Green background */
-    cursor: default; /* Cursor on hover */
-  }
+    background: #10b981;
+    cursor: pointer;
+    border: 2px solid #0f1714;
+    transition: transform 0.1s;
+}
+
+.slider::-webkit-slider-thumb:hover {
+    transform: scale(1.1);
+}
 
 /* Removed obsolete #outputs and #settings styles */
 
@@ -482,7 +559,7 @@ option {
     width: 12px;
     height: 12px;
     border-radius: 50%;
-    border: 1px solid rgba(0,0,0,0.2);
+    border: 1px solid rgba(0, 0, 0, 0.2);
     transition: background-color 0.3s ease, box-shadow 0.3s ease;
 }
 
@@ -521,43 +598,55 @@ option {
 }
 
 .spinner {
-  width: 20px;
-  height: 20px;
-  position: relative;
+    width: 20px;
+    height: 20px;
+    position: relative;
 }
 
-.double-bounce1, .double-bounce2 {
-  width: 100%;
-  height: 100%;
-  border-radius: 50%;
-  background-color: rgb(207, 51, 51);
-  opacity: 0.6;
-  position: absolute;
-  top: 0;
-  left: 0;
-  
-  -webkit-animation: sk-bounce 2.0s infinite ease-in-out;
-  animation: sk-bounce 2.0s infinite ease-in-out;
+.double-bounce1,
+.double-bounce2 {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background-color: rgb(207, 51, 51);
+    opacity: 0.6;
+    position: absolute;
+    top: 0;
+    left: 0;
+
+    -webkit-animation: sk-bounce 2.0s infinite ease-in-out;
+    animation: sk-bounce 2.0s infinite ease-in-out;
 }
 
 .double-bounce2 {
-  -webkit-animation-delay: -1.0s;
-  animation-delay: -1.0s;
+    -webkit-animation-delay: -1.0s;
+    animation-delay: -1.0s;
 }
 
 @-webkit-keyframes sk-bounce {
-  0%, 100% { -webkit-transform: scale(0.0) }
-  50% { -webkit-transform: scale(1.0) }
+
+    0%,
+    100% {
+        -webkit-transform: scale(0.0)
+    }
+
+    50% {
+        -webkit-transform: scale(1.0)
+    }
 }
 
 @keyframes sk-bounce {
-  0%, 100% { 
-    transform: scale(0.0);
-    -webkit-transform: scale(0.0);
-  } 50% { 
-    transform: scale(1.0);
-    -webkit-transform: scale(1.0);
-  }
+
+    0%,
+    100% {
+        transform: scale(0.0);
+        -webkit-transform: scale(0.0);
+    }
+
+    50% {
+        transform: scale(1.0);
+        -webkit-transform: scale(1.0);
+    }
 }
 
 
@@ -583,21 +672,21 @@ option {
 
 
 .btn-clicked {
-    background-color:#2e3440;
-    color: #3b4252;    
+    background-color: #2e3440;
+    color: #3b4252;
 }
 
 .btn-clicked:hover {
-    background-color:#2e3440;
-    color: #3b4252;    
+    background-color: #2e3440;
+    color: #3b4252;
 }
 
 .btn-important {
-    background-color:#88455e;
+    background-color: #88455e;
 }
 
 .btn-important:hover {
-    background-color:#7a3e54;
+    background-color: #7a3e54;
 }
 
 .btn-success {
@@ -639,6 +728,7 @@ option {
     border-color: #10b981;
     color: #10b981;
 }
+
 .instant-search-input {
     width: 100%;
     padding: 4px;
@@ -650,6 +740,8 @@ option {
     margin-bottom: 2px;
     box-sizing: border-box;
     text-align: center;
+    user-select: none;
+    -webkit-user-select: none;
 }
 
 .status-display {
@@ -662,6 +754,8 @@ option {
     flex: 1;
     min-width: 0;
     margin-bottom: 2px;
+    user-select: none;
+    -webkit-user-select: none;
 }
 
 .save-link {
@@ -671,26 +765,47 @@ option {
     cursor: pointer;
     transition: color 0.2s;
     white-space: nowrap;
+    user-select: none;
+    -webkit-user-select: none;
 }
 
 .save-link:hover {
     color: #34d399;
 }
+
 .pad-name-container {
     margin-top: 5px;
     width: 100%;
     z-index: 2;
+    display: flex;
+    justify-content: center;
+    user-select: none;
+    -webkit-user-select: none;
 }
 
 .pad-label-wrapper {
     display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 8px;
+    gap: 4px;
     cursor: text;
-    padding: 6px;
-    border-radius: 6px;
+    padding: 6px 12px;
+    border-radius: 8px;
     transition: all 0.2s ease;
+    width: fit-content;
+}
+
+.pad-emoji-icon {
+    font-size: 2em;
+    /* Bigger emoji icon */
+    line-height: 1;
+    margin-bottom: 2px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3));
+    /* Add shadow for visibility */
 }
 
 .pad-label-wrapper:hover {
@@ -698,23 +813,23 @@ option {
 }
 
 .pad-label-wrapper p {
-    margin: 0;
-    font-size: 0.95em;
+    margin: 8px 0 0 0;
+    /* Push text even lower */
+    font-size: 0.9em;
     font-weight: 500;
     pointer-events: none;
+    color: rgba(255, 255, 255, 0.95);
 }
 
-.edit-icon {
-    width: 14px;
-    height: 14px;
-    opacity: 0;
-    transition: opacity 0.2s;
-    color: #34d399;
+.pad-label-wrapper.editing {
+    background: rgba(15, 23, 20, 0.9);
+    border-radius: 12px;
+    padding: 10px;
+    width: 95%;
+    border: 1px solid rgba(16, 185, 129, 0.3);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
 }
 
-.pad-label-wrapper:hover .edit-icon {
-    opacity: 1;
-}
 
 .pad-rename-input {
     background: rgba(15, 23, 20, 0.8);
@@ -733,23 +848,215 @@ option {
     border-color: #34d399;
 }
 
+.rename-overlay-container {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 100;
+    background: rgba(15, 23, 20, 0.85);
+    backdrop-filter: blur(5px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+}
+
+.rename-wrapper {
+    position: relative;
+    width: 90%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.rename-form {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    width: 100%;
+}
+
+.emoji-btn {
+    background: rgba(16, 185, 129, 0.1);
+    border: 1px solid rgba(16, 185, 129, 0.2);
+    border-radius: 6px;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    min-width: 32px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+    font-size: 1.2em;
+}
+
+.emoji-btn:hover {
+    background: rgba(16, 185, 129, 0.3);
+    border-color: #10b981;
+    transform: scale(1.1);
+}
+
+.emoji-picker-popup {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 260px;
+    background: rgba(15, 23, 20, 0.98);
+    backdrop-filter: blur(25px);
+    border: 1px solid rgba(16, 185, 129, 0.4);
+    border-radius: 12px;
+    padding: 12px;
+    z-index: 2000;
+    /* Higher z-index to stay above everything */
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.8);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 300px;
+}
+
+.emoji-picker-popup.top {
+    bottom: calc(100% + 5px);
+}
+
+.emoji-picker-popup.bottom {
+    top: calc(100% + 5px);
+}
+
+.emoji-picker-header {
+    width: 100%;
+}
+
+.emoji-search-input {
+    width: 100%;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(16, 185, 129, 0.2);
+    border-radius: 6px;
+    padding: 8px 10px;
+    color: white;
+    font-size: 0.9em;
+    outline: none;
+    box-sizing: border-box;
+}
+
+.emoji-search-input:focus {
+    border-color: #10b981;
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.emoji-loading {
+    grid-column: span 6;
+    text-align: center;
+    color: #10b981;
+    padding: 20px;
+}
+
+.get-key-link {
+    grid-column: span 6;
+    font-size: 0.75em;
+    color: #10b981;
+    text-decoration: none;
+    text-align: center;
+    margin-top: 5px;
+    opacity: 0.7;
+    transition: opacity 0.2s;
+}
+
+.bottom-bar-group button {
+    height: 50px;
+    min-height: 50px;
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 15px;
+    border-radius: 10px;
+    font-weight: 600;
+}
+
+#settings-bottom-bar {
+    display: flex;
+    gap: 15px;
+    align-items: center;
+    padding: 20px;
+    background: rgba(15, 23, 20, 0.5);
+    backdrop-filter: blur(10px);
+    border-top: 1px solid rgba(16, 185, 129, 0.1);
+}
+
+.stop-all-btn {
+    background: #7f1d1d;
+    border: 1px solid #dc2626;
+    color: white;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    box-shadow: 0 0 15px rgba(220, 38, 38, 0.3);
+    flex: 1;
+}
+
+.stop-all-btn:hover {
+    background: #991b1b;
+    border-color: #ef4444;
+    box-shadow: 0 0 20px rgba(220, 38, 38, 0.5);
+}
+
+.emoji-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 8px;
+    max-height: 150px;
+    overflow-y: auto;
+    padding-right: 5px;
+}
+
+.emoji-grid::-webkit-scrollbar {
+    width: 4px;
+}
+
+.emoji-grid::-webkit-scrollbar-thumb {
+    background: rgba(16, 185, 129, 0.3);
+    border-radius: 2px;
+}
+
+.emoji-item {
+    font-size: 1.4em;
+    cursor: pointer;
+    transition: transform 0.1s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2px;
+    border-radius: 4px;
+}
+
+.emoji-item:hover {
+    transform: scale(1.3);
+    background: rgba(16, 185, 129, 0.2);
+}
+
 .delete-btn {
     position: absolute;
-    bottom: 25px; /* Above the volume row (20px) + 5px margin */
+    top: 5px;
     right: 5px;
-    width: 20px;
-    height: 20px;
+    width: 24px;
+    height: 24px;
     padding: 0;
     min-width: 0;
-    background: transparent;
-    color: #ef4444; /* Red */
-    border: none;
+    background: rgba(15, 23, 20, 0.6);
+    backdrop-filter: blur(4px);
+    color: #ef4444;
+    border: 1px solid rgba(239, 68, 68, 0.2);
+    border-radius: 6px;
     cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
     opacity: 0;
-    transition: opacity 0.2s;
+    transition: all 0.2s;
     z-index: 10;
 }
 

@@ -154,18 +154,19 @@ const Recorder : React.FunctionComponent = () => {
 
     return(
         <div id="recorder" style={{ display: 'flex', flexDirection: 'row', gap: '10px' }}>
-            <button className={shadow ? "btn-clicked" : ""} onClick={handleShadow} style={{ padding: '8px 16px', minHeight: '40px' }}>
-                Enable Shadow Record
+            <button className={shadow ? "btn-clicked" : ""} onClick={handleShadow}>
+                Shadow Record
             </button>
-            <button className={shadow ? "btn-important" : ""} onClick={handleRecord} style={{ padding: '8px 16px', minHeight: '40px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                {recording && <div className="spinner">
+            <button className={shadow ? "btn-important" : ""} onClick={handleRecord} style={{ minWidth: '100px' }}>
+                {recording && <div className="spinner" style={{ marginRight: '8px' }}>
                     <div className="double-bounce1"></div>
                     <div className="double-bounce2"></div>
                 </div>
                 }
                 
-                {!shadow && <span>{recording ? "Stop" : "Record"}</span>}
-                {shadow && <span>Save last 5 sec</span>}
+                <span style={{ flex: 1 }}>
+                    {!shadow ? (recording ? "Stop" : "Record") : "Save Last 5s"}
+                </span>
             </button>
         </div>
     )

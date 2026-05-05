@@ -1,4 +1,4 @@
-import React, {useEffect, useRef, useState} from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 
 const getIpc = () => (window as any).myIpcRenderer;
 
@@ -15,7 +15,7 @@ interface ExtendedAudioElement extends HTMLAudioElement {
     setSinkId(sinkId: string): Promise<void>;
 }
 
-const InstantPad : React.FunctionComponent<InstantPadProps> = (props : InstantPadProps) => {
+const InstantPad: React.FunctionComponent<InstantPadProps> = (props: InstantPadProps) => {
     const [source, setSource] = useState<string>('');
     const [searchTerm, setSearchTerm] = useState<string>('');
     const [isSearching, setIsSearching] = useState<boolean>(false);
@@ -68,11 +68,11 @@ const InstantPad : React.FunctionComponent<InstantPadProps> = (props : InstantPa
     }, [fadeIn, fadeOut, localVolume, props.volume, props.virtualVolume])
 
 
-    const setPrimaryOutput = (output : string) => {
+    const setPrimaryOutput = (output: string) => {
         primarySinkRef.current?.setSinkId(output)
     }
 
-    const setSecondaryOutput = (output : string) => {
+    const setSecondaryOutput = (output: string) => {
         secondarySinkRef.current?.setSinkId(output)
     }
 
@@ -186,13 +186,13 @@ const InstantPad : React.FunctionComponent<InstantPadProps> = (props : InstantPa
                     if (primarySinkRef.current.srcObject !== pDestRef.current.stream) {
                         primarySinkRef.current.srcObject = pDestRef.current.stream;
                     }
-                    primarySinkRef.current.play().catch(() => {});
+                    primarySinkRef.current.play().catch(() => { });
                 }
                 if (secondarySinkRef.current && sDestRef.current) {
                     if (secondarySinkRef.current.srcObject !== sDestRef.current.stream) {
                         secondarySinkRef.current.srcObject = sDestRef.current.stream;
                     }
-                    secondarySinkRef.current.play().catch(() => {});
+                    secondarySinkRef.current.play().catch(() => { });
                 }
             }
         }
@@ -211,10 +211,10 @@ const InstantPad : React.FunctionComponent<InstantPadProps> = (props : InstantPa
         const now = props.audioContext.currentTime;
         primaryGainRef.current?.gain.cancelScheduledValues(now);
         secondaryGainRef.current?.gain.cancelScheduledValues(now);
-        
+
         if (fadeOutTimeoutRef.current) clearTimeout(fadeOutTimeoutRef.current);
         if (fadeInTimeoutRef.current) clearTimeout(fadeInTimeoutRef.current);
-        
+
         setIsPlaying(false);
     }
 
@@ -272,13 +272,13 @@ const InstantPad : React.FunctionComponent<InstantPadProps> = (props : InstantPa
     }, [source]);
 
     // Hotkey logic
-    const handleContext = (event : React.MouseEvent) => {
+    const handleContext = (event: React.MouseEvent) => {
         event.preventDefault();
         setButtonFocus(true)
         setShortcutText('Recording...')
     }
 
-    const handleKeyDown = (event : React.KeyboardEvent) => {
+    const handleKeyDown = (event: React.KeyboardEvent) => {
         if (!buttonFocus) return;
 
         event.preventDefault()
@@ -346,10 +346,10 @@ const InstantPad : React.FunctionComponent<InstantPadProps> = (props : InstantPa
             const sSource = sSourceNodeRef.current;
 
             if (primaryGainRef.current) {
-                try { primaryGainRef.current.disconnect(); } catch(e) {}
+                try { primaryGainRef.current.disconnect(); } catch (e) { }
             }
             if (secondaryGainRef.current) {
-                try { secondaryGainRef.current.disconnect(); } catch(e) {}
+                try { secondaryGainRef.current.disconnect(); } catch (e) { }
             }
 
             const pGain = ctx.createGain();
@@ -364,11 +364,11 @@ const InstantPad : React.FunctionComponent<InstantPadProps> = (props : InstantPa
             pDestRef.current = pDest;
             sDestRef.current = sDest;
 
-            try { pSource.disconnect(); } catch(e) {}
+            try { pSource.disconnect(); } catch (e) { }
             pSource.connect(pGain);
             pGain.connect(pDest);
 
-            try { sSource.disconnect(); } catch(e) {}
+            try { sSource.disconnect(); } catch (e) { }
             sSource.connect(sGain);
             sGain.connect(sDest);
 
@@ -397,8 +397,8 @@ const InstantPad : React.FunctionComponent<InstantPadProps> = (props : InstantPa
 
         if (removeListenerRef.current) removeListenerRef.current()
 
-        removeListenerRef.current = myIpcRenderer.on('APP_keypressed', (args : string) => {
-            if(shortcut === args) {
+        removeListenerRef.current = myIpcRenderer.on('APP_keypressed', (args: string) => {
+            if (shortcut === args) {
                 play()
             }
         })
@@ -414,7 +414,7 @@ const InstantPad : React.FunctionComponent<InstantPadProps> = (props : InstantPa
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [source, props.registerPlayFunctions]);
 
-    useEffect(() =>{
+    useEffect(() => {
         setPrimaryOutput(props.outputs[0])
         setSecondaryOutput(props.outputs[1])
         // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -449,38 +449,38 @@ const InstantPad : React.FunctionComponent<InstantPadProps> = (props : InstantPa
 
     const handleButtonHover = (state: string) => {
         if (state === 'in') {
-            if (!buttonFocus) setShortcutText('Rightclick to enter hotkey / Esc to clear')
+            // if (!buttonFocus) setShortcutText('Rightclick to enter hotkey / Esc to clear')
         }
 
         if (state === 'out') {
-            setShortcutText(shortcut)
+            // setShortcutText(shortcut)
             if (!buttonFocus) setButtonFocus(false)
         }
     }
 
     return (
-    <div className="pad-container">
-        {/* Source elements */}
-        <audio ref={primarySourceRef}
-               src={ source }
-               preload="auto"
-               crossOrigin="anonymous"
-               onPlay={() => setIsPlaying(true)}
-               onPause={() => setIsPlaying(false)}
-               onEnded={() => setIsPlaying(false)} />
-        <audio ref={secondarySourceRef}
-               src={ source }
-               preload="auto"
-               crossOrigin="anonymous"
-               onPlay={() => setIsPlaying(true)}
-               onPause={() => setIsPlaying(false)}
-               onEnded={() => setIsPlaying(false)} />
+        <div className="pad-container">
+            {/* Source elements */}
+            <audio ref={primarySourceRef}
+                src={source}
+                preload="auto"
+                crossOrigin="anonymous"
+                onPlay={() => setIsPlaying(true)}
+                onPause={() => setIsPlaying(false)}
+                onEnded={() => setIsPlaying(false)} />
+            <audio ref={secondarySourceRef}
+                src={source}
+                preload="auto"
+                crossOrigin="anonymous"
+                onPlay={() => setIsPlaying(true)}
+                onPause={() => setIsPlaying(false)}
+                onEnded={() => setIsPlaying(false)} />
 
-        {/* Sink elements */}
-        <audio ref={primarySinkRef} preload="auto" />
-        <audio ref={secondarySinkRef} preload="auto" />
+            {/* Sink elements */}
+            <audio ref={primarySinkRef} preload="auto" />
+            <audio ref={secondarySinkRef} preload="auto" />
 
-        <div className={`pad ${isPlaying ? 'playing' : ''}`}
+            <div className={`pad ${isPlaying ? 'playing' : ''}`}
                 onClick={(e) => {
                     // Only play if not clicking on the input
                     if ((e.target as HTMLElement).tagName !== 'INPUT') {
@@ -492,57 +492,57 @@ const InstantPad : React.FunctionComponent<InstantPadProps> = (props : InstantPa
                 onMouseEnter={() => handleButtonHover('in')}
                 tabIndex={0}
                 onKeyDown={handleKeyDown}
-                style={{display:'flex', flexDirection:'column', alignItems:'center', justifyContent:'center', cursor: 'default', outline: 'none'}}>
+                style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', cursor: 'default', outline: 'none' }}>
 
-            <form onSubmit={handleSearch} style={{display:'flex', flexDirection:'column', width: '100%', padding: '0 5px', boxSizing: 'border-box'}}>
+                <form onSubmit={handleSearch} style={{ display: 'flex', flexDirection: 'column', width: '100%', padding: '0 5px', boxSizing: 'border-box' }}>
+                    <input
+                        type="text"
+                        placeholder="Search..."
+                        value={searchTerm}
+                        onChange={(e) => setSearchTerm(e.target.value)}
+                        onKeyDown={(e) => {
+                            // Prevent hotkey logic from triggering when typing in input
+                            if (buttonFocus) {
+                                // If recording, we might want to prevent typing?
+                                // But normally you'd focus the pad, not the input to record.
+                            }
+                            e.stopPropagation();
+                        }}
+                        className="instant-search-input"
+                    />
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '5px' }}>
+                        <span className="status-display" title={statusMessage}>{statusMessage}</span>
+                        {source && !isSearching && (
+                            <span className="save-link" onClick={handleSave}>Save</span>
+                        )}
+                    </div>
+                </form>
+                <span className="shortcut-display" style={{ marginTop: '2px' }}>{shortcutText}</span>
+            </div>
+            <div className="pad-volume-row">
+                <button
+                    className={`fade-toggle ${fadeIn ? 'active' : ''}`}
+                    onClick={toggleFadeIn}
+                    title="Fade In">
+                    FI
+                </button>
                 <input
-                    type="text"
-                    placeholder="Search..."
-                    value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
-                    onKeyDown={(e) => {
-                        // Prevent hotkey logic from triggering when typing in input
-                        if (buttonFocus) {
-                             // If recording, we might want to prevent typing?
-                             // But normally you'd focus the pad, not the input to record.
-                        }
-                        e.stopPropagation();
-                    }}
-                    className="instant-search-input"
+                    type="range"
+                    min="0"
+                    max="200"
+                    value={localVolume * 100}
+                    onInput={handleVolumeChange}
+                    className="pad-volume"
+                    title={`Individual Volume: ${Math.round(localVolume * 100)}%`}
                 />
-                <div style={{display:'flex', alignItems:'center', justifyContent:'center', gap:'5px'}}>
-                    <span className="status-display" title={statusMessage}>{statusMessage}</span>
-                    {source && !isSearching && (
-                        <span className="save-link" onClick={handleSave}>Save</span>
-                    )}
-                </div>
-            </form>
-            <span className="shortcut-display" style={{marginTop:'2px'}}>{shortcutText}</span>
+                <button
+                    className={`fade-toggle ${fadeOut ? 'active' : ''}`}
+                    onClick={toggleFadeOut}
+                    title="Fade Out">
+                    FO
+                </button>
+            </div>
         </div>
-        <div className="pad-volume-row">
-            <button
-                className={`fade-toggle ${fadeIn ? 'active' : ''}`}
-                onClick={toggleFadeIn}
-                title="Fade In">
-                FI
-            </button>
-            <input
-                type="range"
-                min="0"
-                max="200"
-                value={localVolume * 100}
-                onInput={handleVolumeChange}
-                className="pad-volume"
-                title={`Individual Volume: ${Math.round(localVolume * 100)}%`}
-            />
-            <button
-                className={`fade-toggle ${fadeOut ? 'active' : ''}`}
-                onClick={toggleFadeOut}
-                title="Fade Out">
-                FO
-            </button>
-        </div>
-    </div>
     )
 }
 

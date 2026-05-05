@@ -220,16 +220,21 @@ const Controller : React.FunctionComponent = () => {
     <div id="controller">   
 
             <div id="pads-container">
-                <div className="search-bar-wrapper">
-                    <svg className="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-                    <input 
-                        type="text" 
-                        placeholder="Search your library..." 
-                        value={searchTerm} 
-                        onChange={(e) => setSearchTerm(e.target.value)}
-                        className="glass-search"
-                    />
-                    {searchTerm && <button className="clear-search" onClick={() => setSearchTerm('')}>×</button>}
+                <div className="pads-header">
+                    <div className="search-bar-wrapper" style={{ margin: 0, flex: 1, maxWidth: '400px' }}>
+                        <svg className="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                        <input
+                            type="text"
+                            placeholder="Search your library..."
+                            value={searchTerm}
+                            onChange={(e) => setSearchTerm(e.target.value)}
+                            className="glass-search"
+                        />
+                        {searchTerm && <button className="clear-search" onClick={() => setSearchTerm('')}>×</button>}
+                    </div>
+                    <div className="keybind-instruction">
+                        Right-click pad to set hotkey • ESC to clear
+                    </div>
                 </div>
                 <div id="pads">
                     <InstantPad
@@ -267,10 +272,10 @@ const Controller : React.FunctionComponent = () => {
 
             <div id="settings-bottom-bar">
                 <div className="bottom-bar-group" style={{ flex: '0 0 auto', display: 'flex', gap: '8px' }}>
-                    <button className="primary-action-btn" onClick={handlePathSelection} style={{fontSize: '0.9em', padding: '8px 16px', display: 'flex', alignItems: 'center', minHeight: '40px'}}>
+                    <button className="primary-action-btn" onClick={handlePathSelection}>
                         Select Folder
                     </button>
-                    <button className="secondary-action-btn" onClick={handleRefreshLibrary} style={{padding: '8px', minHeight: '40px', width: '40px', display: 'flex', alignItems: 'center', justifyContent: 'center'}} title="Refresh Library">
+                    <button className="secondary-action-btn" onClick={handleRefreshLibrary} title="Refresh Library" style={{ width: '50px' }}>
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{width: '20px', height: '20px'}}><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
                     </button>
                 </div>
@@ -305,9 +310,9 @@ const Controller : React.FunctionComponent = () => {
                     <Recorder></Recorder>
                 </div>
 
-                <div className="bottom-bar-group" style={{ flex: '0 0 auto' }}>
+                <div className="bottom-bar-group" style={{ flex: '0 0 auto', display: 'flex', gap: '10px', alignItems: 'center' }}>
                     <ToggleSoundboard></ToggleSoundboard>
-                    <button className="btn-important stop-all-btn" onClick={stopAll} style={{padding: '8px 16px', fontSize: '0.8em', height: '100%', minHeight: '40px'}}>
+                    <button className="btn-important stop-all-btn" onClick={stopAll}>
                         STOP ALL
                     </button>
                 </div>
