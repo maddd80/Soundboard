@@ -132,15 +132,8 @@ const Pad: React.FunctionComponent<PadProps> = (props: PadProps) => {
             return () => clearTimeout(timer);
         }
 
-        if (showEmojiPicker && editContainerRef.current) {
-            const rect = editContainerRef.current.getBoundingClientRect();
-            const pickerHeight = 280; // Estimated height of picker
-            // If there's more space below than above, or if there's not enough space above
-            if (rect.top < pickerHeight) {
-                setPickerPosition('bottom');
-            } else {
-                setPickerPosition('top');
-            }
+        if (showEmojiPicker) {
+            setPickerPosition('bottom');
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [emojiSearch, showEmojiPicker]);
