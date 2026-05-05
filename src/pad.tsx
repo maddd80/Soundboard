@@ -131,12 +131,27 @@ const Pad: React.FunctionComponent<PadProps> = (props: PadProps) => {
             }, 300);
             return () => clearTimeout(timer);
         }
-
-        if (showEmojiPicker) {
-            setPickerPosition('bottom');
-        }
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [emojiSearch, showEmojiPicker]);
+
+    useEffect(() => {
+        if (showEmojiPicker && editContainerRef.current) {
+            const rect = editContainerRef.current.getBoundingClientRect();
+            
+            const pickerHeight = 310; // 300px max-height + borders/padding
+            const bottomBarHeight = 110; // Safely estimated height of the fixed #settings-bottom-bar
+            
+            const spaceBelow = window.innerHeight - rect.bottom - bottomBarHeight;
+            const spaceAbove = rect.top - 20; // 20px safety margin from top of screen
+            
+            // Prefer dropping down (bottom) unless there's no room below AND there's more room above
+            if (spaceBelow < pickerHeight && spaceAbove > spaceBelow) {
+                setPickerPosition('top');
+            } else {
+                setPickerPosition('bottom');
+            }
+        }
+    }, [showEmojiPicker]);
 
     const play = () => {
         // Start AudioContext on user interaction
